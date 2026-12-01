@@ -116,8 +116,10 @@ hr{border:none;border-top:1px solid var(--divider);margin:24px 0;}
     <div class="gesture-list">
       <div class="gesture-row"><div class="g-key">添加块</div><div class="g-val">打开笔记编辑面板，点底部「<b>添加文本块</b>」</div></div>
       <div class="gesture-row"><div class="g-key">复制块</div><div class="g-val">点条目展开后，点每个块右侧的<b>复制</b>图标</div></div>
+      <div class="gesture-row"><div class="g-key">分段复制</div><div class="g-val">输入法会截断长文本时，点主页的<b>剪刀</b>，再按顺序复制和粘贴每一段。再点剪刀恢复整段显示。</div></div>
       <div class="gesture-row"><div class="g-key">删除块</div><div class="g-val">展开后左滑文本块，点红色<b>删除</b>图标；支持撤销</div></div>
     </div>
+    <p>网页版 2.01 起，可在「设置 → 主页工具栏」调整工具图标的显示和顺序。拆分模式旁的输入框用于设置每段最多字数，默认 500。</p>
   </div>
 </div>
 
@@ -229,8 +231,8 @@ hr{border:none;border-top:1px solid var(--divider);margin:24px 0;}
     <svg viewBox="0 0 24 24"><path d="M4 19H20V12H22V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V12H4V19ZM13 9V16H11V9H6L12 3L18 9H13Z"/></svg>
   </div>
   <div class="dl-info">
-    <div class="dl-name">下载 Android App</div>
-    <div class="dl-sub" id="dlSub">Copie v1.91 · copie-1.91.apk</div>
+    <div class="dl-name">下载 Android 离线版</div>
+    <div class="dl-sub" id="dlSub">Android v1.91 · copie-1.91.apk</div>
   </div>
   <div class="dl-arrow"><svg viewBox="0 0 24 24"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg></div>
 </a>
@@ -244,7 +246,7 @@ hr{border:none;border-top:1px solid var(--divider);margin:24px 0;}
       var sub=document.getElementById('dlSub');
       if(d.apk) card.href=d.apk;
       var fname=d.apk?d.apk.split('/').pop():'copie.apk';
-      sub.textContent='Copie v'+(d.versionName||'')+'  ·  '+fname;
+      if(d.versionName) sub.textContent='Android v'+d.versionName+' · '+fname;
     })
     .catch(function(){ /* 保留内置下载版本。 */ });
 })();
