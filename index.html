@@ -842,8 +842,8 @@ const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
 };
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
 
-const APP_VERSION='2.01';
-const ANDROID_APK_VERSION='1.91';
+const APP_VERSION='2.02';
+const ANDROID_APK_VERSION='1.92';
 const ANDROID_APK_FILE=`copie-${ANDROID_APK_VERSION}.apk`;
 const BUNDLED_APP=!!(window.AndroidBridge&&AndroidBridge.isBundledApp&&AndroidBridge.isBundledApp());
 const DB_NAME='copybox', STORE='entries', BK_STORE='backups', DB_VER=2;
@@ -857,10 +857,22 @@ function tx(m,store=STORE){return db.transaction(store,m).objectStore(store);}
 function getAll(){return new Promise((res,rej)=>{const r=tx('readonly').getAll(); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
 /* 本机写入：打 syncAt（同步用的"最后改动时间"，不参与排序），并撤掉同 id 的删除墓碑 */
 function put(i){ if(!applyingRemote){ i.syncAt=now(); tombDel(i.id); }
-  return new Promise((res,rej)=>{const r=tx('readwrite').put(i); r.onsuccess=()=>{ touched(); res(); }; r.onerror=()=>rej(r.error);});}
+  return new Promise((resolve,reject)=>{
+    const transaction = db.transaction(STORE,'readwrite');
+    transaction.objectStore(STORE).put(i);
+    transaction.oncomplete = ()=>{ touched(); resolve(); };
+    transaction.onabort = ()=>reject(transaction.error || new Error('Local note transaction was aborted'));
+  });
+}
 /* 本机删除：留一个"墓碑"（id→删除时间），同步时告诉其他设备这条是被删掉的，而不是靠整份覆盖 */
 function del(id){ if(!applyingRemote) tombAdd(id);
-  return new Promise((res,rej)=>{const r=tx('readwrite').delete(id); r.onsuccess=()=>{ touched(); res(); }; r.onerror=()=>rej(r.error);});}
+  return new Promise((resolve,reject)=>{
+    const transaction = db.transaction(STORE,'readwrite');
+    transaction.objectStore(STORE).delete(id);
+    transaction.oncomplete = ()=>{ touched(); resolve(); };
+    transaction.onabort = ()=>reject(transaction.error || new Error('Local note transaction was aborted'));
+  });
+}
 const TOMB_KEY='copie.tomb';
 function loadTomb(){ try{ return JSON.parse(localStorage.getItem(TOMB_KEY))||{}; }catch(_){ return {}; } }
 function saveTomb(t){ localStorage.setItem(TOMB_KEY, JSON.stringify(t)); }
@@ -2214,6 +2226,10 @@ $('#snapList').addEventListener('click',async e=>{ const b=e.target.closest('.sn
 
 /* ---------- 更新日志（每次发版在最前面加一条） ---------- */
 const CHANGELOG=[
+  {v:'2.02', d:'2026-12-01', items:[
+    'Android 1.92：悬浮球和系统选字、分享收集的内容先存入 Android 本地数据库，下次打开笔记列表可见。',
+    '安装包内置网页 2.01 的拆分复制、工具栏配置与提示位置改进，离线也能使用。',
+  ]},
   {v:'2.01', d:'2026-12-01', items:[
     '「设置 → 主页工具栏」可开关工具图标并拖动排序，配置会保存在本机。',
     '点主页剪刀可将长文本拆成可单独复制的段落，再点一次恢复。每段字数可在设置中调整，默认 500。',
@@ -2380,6 +2396,52 @@ async function refreshFromDB(){ try{ const rawAll=await getAll(); entries=rawAll
 window.refreshFromDB=refreshFromDB;
 /* 悬浮球收集模式：壳读到剪贴板后调这里，新建一条（标题=日期时间，无名称；tag 可选——无障碍标签带选中的那颗） */
 let dbReadyRes; const dbReady=new Promise(r=>dbReadyRes=r);
+
+function insertCapturedNote(capture){
+  const created = new Date(capture.at);
+  const twoDigits = value => String(value).padStart(2,'0');
+  const title = `${created.getFullYear()}-${twoDigits(created.getMonth()+1)}-${twoDigits(created.getDate())} ${twoDigits(created.getHours())}:${twoDigits(created.getMinutes())}:${twoDigits(created.getSeconds())}`;
+  const note = normalize({id:capture.id, title, tags:capture.tag?[capture.tag]:[],
+    blocks:[{key:'',value:capture.text}], createdAt:capture.at, updatedAt:capture.at, syncAt:capture.at});
+  return new Promise((resolve,reject)=>{
+    const transaction = db.transaction(STORE,'readwrite');
+    const store = transaction.objectStore(STORE);
+    let inserted = false;
+    const existing = store.get(note.id);
+    existing.onsuccess = ()=>{
+      // 主窗口和悬浮面板可能同时导入。保留已存在的笔记与已删除的记录。
+      if(existing.result || loadTomb()[note.id]) return;
+      store.add(note);
+      inserted = true;
+    };
+    transaction.oncomplete = ()=>resolve(inserted);
+    transaction.onabort = ()=>reject(transaction.error || new Error('Capture import was aborted'));
+  });
+}
+
+let captureDrain = null;
+window.copieDrainCaptures = function(){
+  const bridge = window.AndroidBridge;
+  if(!bridge?.firstPendingCapture || !bridge.acknowledgeCapture) return Promise.resolve();
+  if(captureDrain) return captureDrain;
+  captureDrain = (async()=>{
+    await dbReady;
+    let needsRefresh=false, added=false;
+    try{
+      for(let capture; (capture=JSON.parse(bridge.firstPendingCapture())); ){
+        if(await insertCapturedNote(capture)){
+          added=true;
+          if(capture.tag) bumpTagUse(capture.tag);
+        }
+        needsRefresh=true;
+        if(!bridge.acknowledgeCapture(capture.id)) break;
+      }
+    } catch(error){ console.warn('离线收集暂未导入，稍后重试',error); }
+    if(needsRefresh) await refreshFromDB();
+    if(added) touched();
+  })().finally(()=>{ captureDrain=null; });
+  return captureDrain;
+};
 window.copieAddClip=async function(text,tag){ await dbReady; text=String(text||''); if(!text.trim()) return 0;
   try{ entries=(await getAll()).map(normalize); }catch(_){} // 这份网页可能在后台放了很久，先重读本机库
   const d=new Date(), p=n=>String(n).padStart(2,'0'), t=now(); tag=String(tag||'').trim();
@@ -2474,6 +2536,7 @@ render();
     if((r.fields&&!r.blocks) || legacyBlocks || r.fav===undefined || r.pinned===undefined){ await put(findEnt(r.id)); } } }
   finally{ applyingRemote=false; }
   render(); entriesLoaded=true; dbReadyRes();
+  await window.copieDrainCaptures();
   if(pendingShare){ openEdit(null); $('#fTitle').value=pendingShare.title;
     $('#blocksWrap').innerHTML=''; addBlkRow(pendingShare.text); pendingShare=null; }
   snapshotDaily(); // 每天首次打开留一份本机快照
