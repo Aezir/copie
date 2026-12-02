@@ -130,6 +130,8 @@
   .pin-mark{color:var(--pin); width:13px; height:13px; flex:none; display:flex; align-items:center;}
   .pin-mark .ic{width:13px; height:13px;}
   .item-title{flex:0 1 auto; min-width:0; font-size:15px; font-weight:500; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .item-download{width:26px; height:26px; margin-left:-4px;}
+  .item-download .ic{width:17px; height:17px;}
   .item-time{flex:none; font-size:11px; color:var(--faint); white-space:nowrap;}
   .tags-row{flex:none; display:flex; gap:4px; flex-wrap:nowrap; overflow:hidden; max-width:46%; margin-left:auto;}
   .tag{font-size:11px; padding:1px 8px; border-radius:10px; line-height:1.65; white-space:nowrap; font-weight:500;}
@@ -821,6 +823,7 @@
 
 <script>
 const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
+  download:'M3 19H21V21H3V19ZM13 13.1716L19.0711 7.1005L20.4853 8.51472L12 17L3.51472 8.51472L4.92893 7.1005L11 13.1716V2H13V13.1716Z',
   scissors:'M9.44618 8.02867L12 10.5825L18.7279 3.85457C19.509 3.07352 20.7753 3.07352 21.5563 3.85457L9.44618 15.9647C9.79807 16.5603 10 17.2549 10 17.9967C10 20.2058 8.20914 21.9967 6 21.9967C3.79086 21.9967 2 20.2058 2 17.9967C2 15.7876 3.79086 13.9967 6 13.9967C6.74181 13.9967 7.43645 14.1986 8.03197 14.5505L10.5858 11.9967L8.03197 9.44289C7.43645 9.79478 6.74181 9.9967 6 9.9967C3.79086 9.9967 2 8.20584 2 5.9967C2 3.78756 3.79086 1.9967 6 1.9967C8.20914 1.9967 10 3.78756 10 5.9967C10 6.73851 9.79807 7.43316 9.44618 8.02867ZM14.8255 13.408L21.5563 20.1388C20.7753 20.9199 19.509 20.9199 18.7279 20.1388L13.4113 14.8222L14.8255 13.408ZM7.41421 16.5825C7.05228 16.2206 6.55228 15.9967 6 15.9967C4.89543 15.9967 4 16.8921 4 17.9967C4 19.1013 4.89543 19.9967 6 19.9967C7.10457 19.9967 8 19.1013 8 17.9967C8 17.4444 7.77614 16.9444 7.41421 16.5825ZM7.41421 7.41092C7.77614 7.04899 8 6.54899 8 5.9967C8 4.89213 7.10457 3.9967 6 3.9967C4.89543 3.9967 4 4.89213 4 5.9967C4 7.10127 4.89543 7.9967 6 7.9967C6.55228 7.9967 7.05228 7.77285 7.41421 7.41092Z',
   grip:'M8.5 7C9.32843 7 10 6.32843 10 5.5C10 4.67157 9.32843 4 8.5 4C7.67157 4 7 4.67157 7 5.5C7 6.32843 7.67157 7 8.5 7ZM8.5 13.5C9.32843 13.5 10 12.8284 10 12C10 11.1716 9.32843 10.5 8.5 10.5C7.67157 10.5 7 11.1716 7 12C7 12.8284 7.67157 13.5 8.5 13.5ZM10 18.5C10 19.3284 9.32843 20 8.5 20C7.67157 20 7 19.3284 7 18.5C7 17.6716 7.67157 17 8.5 17C9.32843 17 10 17.6716 10 18.5ZM15.5 7C16.3284 7 17 6.32843 17 5.5C17 4.67157 16.3284 4 15.5 4C14.6716 4 14 4.67157 14 5.5C14 6.32843 14.6716 7 15.5 7ZM17 12C17 12.8284 16.3284 13.5 15.5 13.5C14.6716 13.5 14 12.8284 14 12C14 11.1716 14.6716 10.5 15.5 10.5C16.3284 10.5 17 11.1716 17 12ZM15.5 20C16.3284 20 17 19.3284 17 18.5C17 17.6716 16.3284 17 15.5 17C14.6716 17 14 17.6716 14 18.5C14 19.3284 14.6716 20 15.5 20Z',
   copy:'M6.9998 6V3C6.9998 2.44772 7.44752 2 7.9998 2H19.9998C20.5521 2 20.9998 2.44772 20.9998 3V17C20.9998 17.5523 20.5521 18 19.9998 18H16.9998V20.9991C16.9998 21.5519 16.5499 22 15.993 22H4.00666C3.45059 22 3 21.5554 3 20.9991L3.0026 7.00087C3.0027 6.44811 3.45264 6 4.00942 6H6.9998ZM5.00242 8L5.00019 20H14.9998V8H5.00242ZM8.9998 6H16.9998V16H18.9998V4H8.9998V6Z',
@@ -842,7 +845,7 @@ const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
 };
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
 
-const APP_VERSION='2.02';
+const APP_VERSION='2.03';
 const ANDROID_APK_VERSION='1.92';
 const ANDROID_APK_FILE=`copie-${ANDROID_APK_VERSION}.apk`;
 const BUNDLED_APP=!!(window.AndroidBridge&&AndroidBridge.isBundledApp&&AndroidBridge.isBundledApp());
@@ -1337,6 +1340,7 @@ function render(){
     const tags=(e.tags||[]).length?`<div class="tags-row">${e.tags.map(t=>`<span class="tag ${tagColor(t)}">${esc(t)}</span>`).join('')}</div>`:'';
     const sel=selectedIds.has(e.id);
     const marks=(e.pinned?`<span class="pin-mark">${ic('pinFill')}</span>`:'')+(e.fav?`<span class="fav-star">${ic('starFill')}</span>`:'');
+    const download=splitMode&&!selMode?`<button type="button" class="ghost-ico item-download" data-export-note aria-label="下载笔记 TXT" title="下载笔记 TXT">${ic('download')}</button>`:'';
     return `${di?'<div class="divider"></div>':''}
     <div class="item-wrap" data-id="${e.id}">
       <div class="swipe-actions">
@@ -1348,7 +1352,7 @@ function render(){
         <div class="item-head" data-toggle="${e.id}">
           <span class="chk${sel?' on':''}">${ic(sel?'checkOn':'checkOff')}</span>
           <span class="tri">${ic('chevron')}</span>
-          <div class="head-main">${marks}<div class="item-title">${noteTextHTML(e.title||'未命名',openLinks)}</div>${metaChips(e)}${tags}</div>
+          <div class="head-main">${marks}<div class="item-title">${noteTextHTML(e.title||'未命名',openLinks)}</div>${download}${metaChips(e)}${tags}</div>
           <span class="item-count">${(e.blocks||[]).length}</span>
         </div>
         <div class="item-body">
@@ -1403,12 +1407,15 @@ function dbg(...a){ if(!GDBG) return; if(!dbgBox){ dbgBox=document.createElement
     try{ phone.setPointerCapture(g.pid); }catch(_){} dbg('swipe', g.hit.type); }
   function startDrag(){ const g=gesture; if(g.s!=='pending') return; const ent=findEnt(g.drag.dataset.id); if(!ent) return;
     g.s='drag'; try{ navigator.vibrate&&navigator.vibrate(35); }catch(_){} try{ phone.setPointerCapture(g.pid); }catch(_){}
-    AndroidBridge.dragStart(JSON.stringify({id:ent.id,title:ent.title||'未命名',blocks:(ent.blocks||[]).map(blockValue)}),g.x,g.y); dbg('drag'); }
+    let blocks=(ent.blocks||[]).map(blockValue);
+    if(splitMode) blocks=blocks.flatMap(value=>{ const ends=splitEnds(value,splitLimit); return ends.map((end,i)=>value.slice(i?ends[i-1]:0,end)); });
+    AndroidBridge.dragStart(JSON.stringify({id:ent.id,title:ent.title||'未命名',blocks}),g.x,g.y); dbg('drag'); }
 
   phone.addEventListener('pointerdown',e=>{
     if(gesture.s!=='idle'||(e.pointerType==='mouse'&&e.button!==0)) return;
     const hit=swipeHit(e.target), canSwipe=!!(hit&&hit.cfg.canStart(e,hit.wrap));
-    const drag=(!splitMode&&hasFloat()&&e.target.closest('#list'))?e.target.closest('.item-wrap'):null; // 壳 App 里长按条目拖出悬浮条
+    const canDrag=hasFloat()&&!selMode&&!e.target.closest('button')&&e.target.closest(splitMode?'#list .item-head':'#list');
+    const drag=canDrag?e.target.closest('.item-wrap'):null; // 壳 App 里长按拖出悬浮条
     if(!canSwipe&&!drag) return;
     gesture={s:'pending',pid:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,hit:canSwipe?hit:null,drag,timer:0};
     if(drag) gesture.timer=setTimeout(startDrag,450);
@@ -1499,6 +1506,11 @@ $('#list').addEventListener('click',async e=>{
   if(selMode){ if(link) e.preventDefault(); const head=t.closest('[data-toggle]');
     if(head){ const id=head.dataset.toggle; selectedIds.has(id)?selectedIds.delete(id):selectedIds.add(id); updateBatch(); render(); } return; }
 
+  if(t.closest('[data-export-note]')){
+    const note=findEnt(w?.dataset.id);
+    if(note) exportNoteText(note);
+    return;
+  }
   if(link){
     const bridge=window.AndroidBridge;
     if(bridge && bridge.openInDefaultBrowser){
@@ -1914,10 +1926,8 @@ $('#exportItem').onclick=()=>{
   const json=JSON.stringify({app:'copie',version:3,exportedAt:new Date().toISOString(),entries},null,2);
   const fname=`copie-备份-${stamp()}.json`;
   if(window.AndroidBridge&&AndroidBridge.exportJson){ try{ AndroidBridge.exportJson(json, fname); return; }catch(_){} } // 壳 App：原生存到下载文件夹
-  const blob=new Blob([json],{type:'application/json'});
-  const url=URL.createObjectURL(blob), a=document.createElement('a');
-  a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url); toast('已导出 JSON');
+  downloadFile(json,fname,'application/json');
+  toast('已导出 JSON');
 };
 $('#copyAllItem').onclick=async()=>{ await copyText(JSON.stringify({app:'copie',version:3,entries},null,2)); toast('全部数据已复制'); };
 async function importFromText(text, src){
@@ -2226,6 +2236,10 @@ $('#snapList').addEventListener('click',async e=>{ const b=e.target.closest('.sn
 
 /* ---------- 更新日志（每次发版在最前面加一条） ---------- */
 const CHANGELOG=[
+  {v:'2.03', d:'2026-12-02', items:[
+    '拆分模式下，点笔记标题右侧的下载图标，可将整篇笔记保存为 TXT。',
+    '更新离线缓存，网页与 PWA 会加载新版界面。',
+  ]},
   {v:'2.02', d:'2026-12-01', items:[
     'Android 1.92：悬浮球和系统选字、分享收集的内容先存入 Android 本地数据库，下次打开笔记列表可见。',
     '安装包内置网页 2.01 的拆分复制、工具栏配置与提示位置改进，离线也能使用。',
@@ -2359,6 +2373,27 @@ $('#helpClose').onclick=()=>$('#helpMask').classList.remove('show');
 $('#helpMask').addEventListener('click',e=>{ if(e.target.id==='helpMask') e.currentTarget.classList.remove('show'); });
 
 /* ---------- 工具 ---------- */
+function downloadFile(text,filename,type){
+  const url=URL.createObjectURL(new Blob([text],{type})), link=document.createElement('a');
+  link.href=url;
+  link.download=filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),0);
+}
+function exportNoteText(note){
+  let name=Array.from(note.title||'').slice(0,56).join('').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').trim().replace(/[. ]+$/,'')||'未命名';
+  if(/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(name)) name='_'+name;
+  const filename=name+'.txt';
+  const text=(note.blocks||[]).map(block=>{
+    const key=blockKey(block), value=blockValue(block);
+    return key?key+'\n'+value:value;
+  }).join('\n\n');
+  const bridge=window.AndroidBridge;
+  if(bridge?.exportText){ try{ bridge.exportText(text,filename); return; }catch(_){} }
+  downloadFile(text,filename,'text/plain;charset=utf-8');
+}
 async function copyText(str){
   try{ if(window.AndroidBridge&&AndroidBridge.copy){ AndroidBridge.copy(str); return; } }catch(_){} // 悬浮球壳 App 内：直写系统剪贴板
   try{ await navigator.clipboard.writeText(str); }
