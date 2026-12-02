@@ -1,5 +1,5 @@
 /* Copie Service Worker —— 外壳缓存优先秒开，后台拉新版，拉到了通知页面自己刷新 */
-const CACHE = 'copie-v29';
+const CACHE = 'copie-v30';
 const ASSETS = ['./', './index.html', './guide.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', e => {

@@ -130,8 +130,10 @@
   .pin-mark{color:var(--pin); width:13px; height:13px; flex:none; display:flex; align-items:center;}
   .pin-mark .ic{width:13px; height:13px;}
   .item-title{flex:0 1 auto; min-width:0; font-size:15px; font-weight:500; line-height:1.45; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .item-download{width:26px; height:26px; margin-left:-4px;}
+  .item-download-slot{position:relative; flex:0 0 24px; align-self:stretch; margin-left:-4px;}
+  .item-download{position:absolute; inset-inline-start:0; top:50%; transform:translateY(-50%); width:24px; height:26px;}
   .item-download .ic{width:17px; height:17px;}
+  #phone.selmode .item-download-slot{display:none;}
   .item-time{flex:none; font-size:11px; color:var(--faint); white-space:nowrap;}
   .tags-row{flex:none; display:flex; gap:4px; flex-wrap:nowrap; overflow:hidden; max-width:46%; margin-left:auto;}
   .tag{font-size:11px; padding:1px 8px; border-radius:10px; line-height:1.65; white-space:nowrap; font-weight:500;}
@@ -845,7 +847,7 @@ const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
 };
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
 
-const APP_VERSION='2.04';
+const APP_VERSION='2.05';
 const ANDROID_APK_VERSION='1.92';
 const ANDROID_APK_FILE=`copie-${ANDROID_APK_VERSION}.apk`;
 const BUNDLED_APP=!!(window.AndroidBridge&&AndroidBridge.isBundledApp&&AndroidBridge.isBundledApp());
@@ -1349,7 +1351,7 @@ function render(){
         <div class="item-head" data-toggle="${e.id}">
           <span class="chk${sel?' on':''}">${ic(sel?'checkOn':'checkOff')}</span>
           <span class="tri">${ic('chevron')}</span>
-          <div class="head-main">${marks}<div class="item-title">${noteTextHTML(e.title||'未命名',openLinks)}</div>${download}${metaChips(e)}${tags}</div>
+          <div class="head-main">${marks}<div class="item-title">${noteTextHTML(e.title||'未命名',openLinks)}</div><span class="item-download-slot">${download}</span>${metaChips(e)}${tags}</div>
           <span class="item-count">${(e.blocks||[]).length}</span>
         </div>
         <div class="item-body">
@@ -2233,6 +2235,9 @@ $('#snapList').addEventListener('click',async e=>{ const b=e.target.closest('.sn
 
 /* ---------- 更新日志（每次发版在最前面加一条） ---------- */
 const CHANGELOG=[
+  {v:'2.05', d:'2026-12-02', items:[
+    '下载按钮使用固定位置，切换拆分模式时笔记行的尺寸和文字位置保持一致。',
+  ]},
   {v:'2.04', d:'2026-12-02', items:[
     '进入或退出拆分模式时，保留每条笔记当前的展开或折叠状态。',
   ]},
