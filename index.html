@@ -813,7 +813,7 @@
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="splitHelpTitle">
       <h2 id="splitHelpTitle">拆分模式</h2>
       <div class="help-body">
-        <p>有些输入法的剪贴板会截断长文本。输入框里的数字是每段最多字数，默认 500。按输入法能粘贴的上限填写，再回主页点剪刀，就能按顺序逐段复制、粘贴。</p>
+        <p>有些输入法的剪贴板会截断长文本。输入框里的数字是每段最多字数，默认 500。按输入法能粘贴的上限填写，回主页点剪刀，展开要复制的笔记即可逐段复制、粘贴。</p>
         <p>再点一次剪刀就会恢复整段显示。旁边的开关控制剪刀是否出现在主页。</p>
       </div>
       <div class="sheet-btns"><button type="button" class="btn primary" id="splitHelpClose">知道了</button></div>
@@ -845,7 +845,7 @@ const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
 };
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
 
-const APP_VERSION='2.03';
+const APP_VERSION='2.04';
 const ANDROID_APK_VERSION='1.92';
 const ANDROID_APK_FILE=`copie-${ANDROID_APK_VERSION}.apk`;
 const BUNDLED_APP=!!(window.AndroidBridge&&AndroidBridge.isBundledApp&&AndroidBridge.isBundledApp());
@@ -1249,10 +1249,8 @@ const validSplitLimit=n=>Number.isSafeInteger(n)&&n>0;
 const savedSplitLimit=Number(localStorage.getItem(SPLIT_LIMIT_KEY));
 let splitLimit=validSplitLimit(savedSplitLimit)?savedSplitLimit:500;
 let splitMode=false;
-const splitClosed=new Set();
 function setSplitMode(on){
   splitMode=on;
-  splitClosed.clear();
   $('#splitBtn').classList.toggle('active',on);
   $('#splitBtn').setAttribute('aria-pressed',String(on));
   render();
@@ -1302,8 +1300,7 @@ function splitBlockHTML(block,id,index,privacy,highlight){
   }).join('');
   return `<div class="split-block">${key?`<div class="block-key">${esc(key)}</div>`:''}${rows}</div>`;
 }
-function entryOpen(id){ return splitMode?!selMode&&!splitClosed.has(id):openSet.has(id); }
-function allOpen(){ return lastRendered.length>0 && lastRendered.every(entryOpen); }
+function allOpen(){ return lastRendered.length>0 && lastRendered.every(id=>openSet.has(id)); }
 function refreshExpandIcon(){ $('#expandBtn').innerHTML=ic(allOpen()?'contract':'expand'); }
 
 function render(){
@@ -1326,7 +1323,7 @@ function render(){
     list.innerHTML=`<div class="empty">${empty}${hint}</div>`; refreshExpandIcon(); return;
   }
   list.innerHTML=data.map((e,di)=>{
-    const open=entryOpen(e.id), sourceBlocks=e.blocks||[];
+    const open=openSet.has(e.id), sourceBlocks=e.blocks||[];
     const keyWidth=splitMode?0:Math.max(0,...sourceBlocks.map(b=>Array.from(blockKey(b)).length));
     const blocks=(splitMode&&!open?[]:sourceBlocks).map((b,i)=>{
       if(splitMode) return splitBlockHTML(b,e.id,i,PRIV,HLon);
@@ -1526,9 +1523,13 @@ $('#list').addEventListener('click',async e=>{
   const titleEl=t.closest('.item-title');
   if(titleEl){ const w=t.closest('.item-wrap'); if(w){ closeSwipe(); openEdit(w.dataset.id); return; } }
   const tog=t.closest('[data-toggle]');
-  if(tog){ const id=tog.dataset.toggle, item=tog.parentElement;
-    if(splitMode){ splitClosed.has(id)?splitClosed.delete(id):splitClosed.add(id); render(); return; }
-    item.classList.toggle('open'); item.classList.contains('open')?openSet.add(id):openSet.delete(id); refreshExpandIcon(); return; }
+  if(tog){
+    const id=tog.dataset.toggle, open=!openSet.has(id);
+    if(open) openSet.add(id); else openSet.delete(id);
+    if(splitMode) render();
+    else { tog.parentElement.classList.toggle('open',open); refreshExpandIcon(); }
+    return;
+  }
   const copyBtn=t.closest('[data-copy-el]');
   if(copyBtn){ const el=document.getElementById(copyBtn.dataset.copyEl);
     if(!el) return;
@@ -1735,11 +1736,7 @@ $('#saveEdit').onclick=async()=>{
 
 /* ---------- 一键展开/折叠 ---------- */
 $('#expandBtn').onclick=()=>{
-  const collapse=allOpen();
-  if(splitMode){
-    if(collapse) lastRendered.forEach(id=>splitClosed.add(id));
-    else lastRendered.forEach(id=>splitClosed.delete(id));
-  }else if(collapse) openSet.clear();
+  if(allOpen()) openSet.clear();
   else lastRendered.forEach(id=>openSet.add(id));
   render();
 };
@@ -2236,6 +2233,9 @@ $('#snapList').addEventListener('click',async e=>{ const b=e.target.closest('.sn
 
 /* ---------- 更新日志（每次发版在最前面加一条） ---------- */
 const CHANGELOG=[
+  {v:'2.04', d:'2026-12-02', items:[
+    '进入或退出拆分模式时，保留每条笔记当前的展开或折叠状态。',
+  ]},
   {v:'2.03', d:'2026-12-02', items:[
     '拆分模式下，点笔记标题右侧的下载图标，可将整篇笔记保存为 TXT。',
     '更新离线缓存，网页与 PWA 会加载新版界面。',
