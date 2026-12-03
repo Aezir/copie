@@ -849,8 +849,8 @@ const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
 
 const APP_VERSION='2.06';
-const ANDROID_APK_VERSION='1.92';
-const ANDROID_APK_FILE=`copie-${ANDROID_APK_VERSION}.apk`;
+const ANDROID_APK_VERSION='1.93';
+const ANDROID_APK_FILE=`Copie-v${ANDROID_APK_VERSION}.apk`;
 const BUNDLED_APP=!!(window.AndroidBridge&&AndroidBridge.isBundledApp&&AndroidBridge.isBundledApp());
 const DB_NAME='copybox', STORE='entries', BK_STORE='backups', DB_VER=2;
 let db;
@@ -2308,6 +2308,7 @@ const CHANGELOG=[
   {v:'2.06', d:'2026-12-03', items:[
     '启动时先显示首批本地笔记，滚动时继续载入，展开笔记时才生成正文。',
     '旧格式笔记集中迁移，自动快照在首屏显示后运行。搜索和多选仍覆盖全部笔记。',
+    'Android 1.93 内置这次首屏优化，支持离线使用。',
   ]},
   {v:'2.05', d:'2026-12-02', items:[
     '下载按钮使用固定位置，切换拆分模式时笔记行的尺寸和文字位置保持一致。',
