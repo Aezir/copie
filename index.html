@@ -848,8 +848,8 @@ const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
 };
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
 
-const APP_VERSION='2.07';
-const ANDROID_APK_VERSION='1.94';
+const APP_VERSION='2.08';
+const ANDROID_APK_VERSION='1.95';
 const ANDROID_APK_FILE=`Copie-v${ANDROID_APK_VERSION}.apk`;
 const BUNDLED_APP=!!(window.AndroidBridge&&AndroidBridge.isBundledApp&&AndroidBridge.isBundledApp());
 const DB_NAME='copybox', STORE='entries', BK_STORE='backups', DB_VER=2;
@@ -1577,7 +1577,9 @@ $('#list').addEventListener('click',async e=>{
 
   const noteTag=t.closest('[data-note-tag]');
   if(noteTag){
-    selectedTags=new Set([noteTag.dataset.noteTag]);
+    const tag=noteTag.dataset.noteTag;
+    if(selectedTags.size===1&&selectedTags.has(tag)) selectedTags.clear();
+    else selectedTags=new Set([tag]);
     refreshTagFilter();
     return;
   }
@@ -2318,6 +2320,10 @@ $('#snapList').addEventListener('click',async e=>{ const b=e.target.closest('.sn
 
 /* ---------- 更新日志（每次发版在最前面加一条） ---------- */
 const CHANGELOG=[
+  {v:'2.08', d:'2026-12-09', items:[
+    '再次点击正在筛选的笔记标签，即可取消标签筛选。',
+    'Android 1.95 内置这项改进。',
+  ]},
   {v:'2.07', d:'2026-12-09', items:[
     '点击笔记列表里的标签，立即筛选该标签。',
     '开启拆分模式时，笔记标题旁显示 TXT 下载按钮。关闭后，标题可以使用这段空间。',
