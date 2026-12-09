@@ -134,10 +134,10 @@
   .item-download-slot{position:relative; flex:0 0 24px; align-self:stretch; margin-left:-4px;}
   .item-download{position:absolute; inset-inline-start:0; top:50%; transform:translateY(-50%); width:24px; height:26px;}
   .item-download .ic{width:17px; height:17px;}
-  #phone.selmode .item-download-slot{display:none;}
   .item-time{flex:none; font-size:11px; color:var(--faint); white-space:nowrap;}
   .tags-row{flex:none; display:flex; gap:4px; flex-wrap:nowrap; overflow:hidden; max-width:46%; margin-left:auto;}
   .tag{font-size:11px; padding:1px 8px; border-radius:10px; line-height:1.65; white-space:nowrap; font-weight:500;}
+  button.tag{border:0; font-family:inherit; cursor:pointer;}
   .item-count{font-size:12px; color:var(--faint); flex:none; min-width:16px; text-align:right;}
 
   .tag.c0{background:#e3e2e0;color:#5c5a54;} .tag.c1{background:#eee0da;color:#7a5c48;}
@@ -848,8 +848,8 @@ const ICONS={expandUpDown:'M18 9 12 3 6 9H18ZM18 15 12 21 6 15H18Z',
 };
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
 
-const APP_VERSION='2.06';
-const ANDROID_APK_VERSION='1.93';
+const APP_VERSION='2.07';
+const ANDROID_APK_VERSION='1.94';
 const ANDROID_APK_FILE=`Copie-v${ANDROID_APK_VERSION}.apk`;
 const BUNDLED_APP=!!(window.AndroidBridge&&AndroidBridge.isBundledApp&&AndroidBridge.isBundledApp());
 const DB_NAME='copybox', STORE='entries', BK_STORE='backups', DB_VER=2;
@@ -1363,10 +1363,12 @@ function renderNoteBody(e,{highlight,privacy,openLinks}){
 
 function renderNote(e,settings,hasPrevious){
     const open=openSet.has(e.id);
-    const tags=(e.tags||[]).length?`<div class="tags-row">${e.tags.map(t=>`<span class="tag ${tagColor(t)}">${esc(t)}</span>`).join('')}</div>`:'';
+    const tags=(e.tags||[]).length?`<div class="tags-row">${e.tags.map(t=>selMode
+      ? `<span class="tag ${tagColor(t)}">${esc(t)}</span>`
+      : `<button type="button" class="tag ${tagColor(t)}" data-note-tag="${esc(t)}" aria-label="筛选标签：${esc(t)}">${esc(t)}</button>`).join('')}</div>`:'';
     const sel=selectedIds.has(e.id);
     const marks=(e.pinned?`<span class="pin-mark">${ic('pinFill')}</span>`:'')+(e.fav?`<span class="fav-star">${ic('starFill')}</span>`:'');
-    const download=splitMode&&!selMode?`<button type="button" class="ghost-ico item-download" data-export-note aria-label="下载笔记 TXT" title="下载笔记 TXT">${ic('download')}</button>`:'';
+    const download=splitMode&&!selMode?`<span class="item-download-slot"><button type="button" class="ghost-ico item-download" data-export-note aria-label="下载笔记 TXT" title="下载笔记 TXT">${ic('download')}</button></span>`:'';
     return `${hasPrevious?'<div class="divider"></div>':''}
     <div class="item-wrap" data-id="${e.id}">
       <div class="swipe-actions">
@@ -1378,7 +1380,7 @@ function renderNote(e,settings,hasPrevious){
         <div class="item-head" data-toggle="${e.id}">
           <span class="chk${sel?' on':''}">${ic(sel?'checkOn':'checkOff')}</span>
           <span class="tri">${ic('chevron')}</span>
-          <div class="head-main">${marks}<div class="item-title">${noteTextHTML(e.title||'未命名',settings.openLinks)}</div><span class="item-download-slot">${download}</span>${metaChips(e,settings.meta)}${tags}</div>
+          <div class="head-main">${marks}<div class="item-title">${noteTextHTML(e.title||'未命名',settings.openLinks)}</div>${download}${metaChips(e,settings.meta)}${tags}</div>
           <span class="item-count">${(e.blocks||[]).length}</span>
         </div>
         <div class="item-body">${open?renderNoteBody(e,settings):''}</div>
@@ -1573,6 +1575,12 @@ $('#list').addEventListener('click',async e=>{
   if(selMode){ if(link) e.preventDefault(); const head=t.closest('[data-toggle]');
     if(head){ const id=head.dataset.toggle; selectedIds.has(id)?selectedIds.delete(id):selectedIds.add(id); updateBatch(); render(); } return; }
 
+  const noteTag=t.closest('[data-note-tag]');
+  if(noteTag){
+    selectedTags=new Set([noteTag.dataset.noteTag]);
+    refreshTagFilter();
+    return;
+  }
   if(t.closest('[data-export-note]')){
     const note=findEnt(w?.dataset.id);
     if(note) exportNoteText(note);
@@ -1835,6 +1843,11 @@ function buildFilterPop(){
     :'<div class="pop-empty">还没有标签。<br>编辑记录或用「批量改标签」添加。</div>';
   buildSavedFilterList();
 }
+function refreshTagFilter(){
+  $('#filterBtn').classList.toggle('active',selectedTags.size>0);
+  buildFilterPop();
+  render();
+}
 function closePops(){ $('#filterPop').classList.remove('show'); $('#sortPop').classList.remove('show'); }
 $('#filterBtn').onclick=e=>{ e.stopPropagation(); const p=$('#filterPop'); const show=!p.classList.contains('show'); closePops(); if(show){ buildFilterPop(); p.classList.add('show'); } };
 function refreshSortPop(){
@@ -1853,8 +1866,8 @@ $('#sortBtn').onclick=e=>{ e.stopPropagation(); const p=$('#sortPop'); const sho
 $('#filterTags').addEventListener('click',e=>{ const b=e.target.closest('[data-tag]'); if(!b) return;
   e.stopPropagation();
   const t=b.dataset.tag; selectedTags.has(t)?selectedTags.delete(t):selectedTags.add(t);
-  $('#filterBtn').classList.toggle('active',selectedTags.size>0); buildFilterPop(); render(); });
-$('#clearFilter').onclick=()=>{ selectedTags.clear(); $('#filterBtn').classList.remove('active'); buildFilterPop(); render(); };
+  refreshTagFilter(); });
+$('#clearFilter').onclick=()=>{ selectedTags.clear(); refreshTagFilter(); };
 $('#saveCurrentFilter').onclick=()=>{
   if(!selectedTags.size){ toast('先选择标签再保存预选'); return; }
   $('#saveFilterDesc').textContent=`把当前选中的 ${selectedTags.size} 个标签保存为一个分组。`;
@@ -1897,7 +1910,7 @@ $('#savedFilterList').addEventListener('click',e=>{
   const b=e.target.closest('[data-filter-preset]'); if(!b) return;
   const preset=loadFilterPresets().find(p=>p.id===b.dataset.filterPreset); if(!preset) return;
   selectedTags.clear(); preset.tags.forEach(t=>selectedTags.add(t));
-  $('#filterBtn').classList.toggle('active',selectedTags.size>0); buildFilterPop(); render(); toast('已应用预选「'+preset.name+'」');
+  refreshTagFilter(); toast('已应用预选「'+preset.name+'」');
 });
 $('#sortPop').addEventListener('click',e=>{ const b=e.target.closest('[data-sort]'); if(!b) return;
   if(sortMode===b.dataset.sort) sortOrder=sortOrder==='asc'?'desc':'asc';
@@ -2305,6 +2318,11 @@ $('#snapList').addEventListener('click',async e=>{ const b=e.target.closest('.sn
 
 /* ---------- 更新日志（每次发版在最前面加一条） ---------- */
 const CHANGELOG=[
+  {v:'2.07', d:'2026-12-09', items:[
+    '点击笔记列表里的标签，立即筛选该标签。',
+    '开启拆分模式时，笔记标题旁显示 TXT 下载按钮。关闭后，标题可以使用这段空间。',
+    'Android 1.94 内置这两项改进。',
+  ]},
   {v:'2.06', d:'2026-12-03', items:[
     '启动时先显示首批本地笔记，滚动时继续载入，展开笔记时才生成正文。',
     '旧格式笔记集中迁移，自动快照在首屏显示后运行。搜索和多选仍覆盖全部笔记。',
